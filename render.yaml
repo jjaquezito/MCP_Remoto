@@ -1,0 +1,15 @@
+# Definicion del servicio para Render (https://render.com).
+# API_FOOTBALL_KEY se configura en el panel, NUNCA en este archivo.
+services:
+  - type: web
+    name: football-live-mcp
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn server:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /
+    envVars:
+      - key: API_FOOTBALL_KEY
+        sync: false          # se introduce a mano en el panel de Render
+      - key: TEMPORADA_ACTUAL
+        value: "2026"
