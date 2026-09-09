@@ -168,6 +168,27 @@ async def search_team_live(query: str) -> Any:
     } for d in datos[:10]]
 
 
+async def get_current_squad(team_id: int) -> Any:
+    datos = await api_get("players/squads", {"team": team_id})
+    if not datos:
+        return {"team_id": team_id, "jugadores": []}
+    entrada = datos[0]
+    equipo = entrada.get("team") or {}
+    return {
+        "team_id": team_id,
+        "equipo": equipo.get("name"),
+        "escudo": equipo.get("logo"),
+        "jugadores": [{
+            "player_id": j.get("id"),
+            "nombre": j.get("name"),
+            "edad": j.get("age"),
+            "dorsal": j.get("number"),
+            "posicion": j.get("position"),
+            "foto": j.get("photo"),
+        } for j in entrada.get("players") or []],
+    }
+
+
 HANDLERS: dict[str, Callable] = {
     "get_upcoming_matches": get_upcoming_matches,
     "get_recent_results": get_recent_results,
@@ -175,6 +196,7 @@ HANDLERS: dict[str, Callable] = {
     "get_current_injuries": get_current_injuries,
     "get_live_matches": get_live_matches,
     "search_team_live": search_team_live,
+    "get_current_squad": get_current_squad,
 }
 
 LIGAS_DESC = ", ".join(f"{k}={v}" for k, v in LIGAS.items())
@@ -244,6 +266,20 @@ TOOLS = [
             "type": "object",
             "properties": {"query": {"type": "string"}},
             "required": ["query"],
+        },
+    },
+    {
+        "name": "get_current_squad",
+        "description": (
+            "Plantilla actual completa de un equipo, jugador por jugador, "
+            "con dorsal, posicion, edad y foto. Siempre devuelve la "
+            "plantilla vigente ahora mismo, no hace falta indicar "
+            "temporada."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {"team_id": {"type": "integer"}},
+            "required": ["team_id"],
         },
     },
 ]
